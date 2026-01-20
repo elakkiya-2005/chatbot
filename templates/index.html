@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Travel Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: #fff;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+.chat-container {
+    width: 800px;
+    height: 600px;
+    background: #0f3460;
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+}
+.header {
+    padding: 15px;
+    background: #1a1a2e;
+    font-size: 1.4rem;
+    text-align: center;
+}
+.messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+}
+.msg {
+    margin-bottom: 15px;
+    padding: 12px;
+    border-radius: 15px;
+    max-width: 75%;
+}
+.user {
+    background: #e94560;
+    margin-left: auto;
+}
+.bot {
+    background: #1f4068;
+}
+.time {
+    font-size: 0.7rem;
+    opacity: 0.7;
+    text-align: right;
+}
+.suggestions {
+    padding: 10px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: #1a1a2e;
+}
+.suggestion {
+    background: #1f4068;
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+.input-box {
+    display: flex;
+    padding: 15px;
+    background: #1a1a2e;
+}
+input {
+    flex: 1;
+    padding: 12px;
+    border-radius: 20px;
+    border: none;
+}
+button {
+    margin-left: 10px;
+    padding: 12px 20px;
+    border-radius: 20px;
+    border: none;
+    background: #e94560;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+<div class="chat-container">
+    <div class="header">✈️ Smart Travel Assistant</div>
+
+    <div class="messages" id="messages">
+        <div class="msg bot">
+            Hello! I can help you plan trips, destinations & budgets 🌍
+            <div class="time"></div>
+        </div>
+    </div>
+
+    <div class="suggestions">
+        <div class="suggestion" onclick="sendSuggestion('Plan a 3 day trip to Goa')">Goa trip</div>
+        <div class="suggestion" onclick="sendSuggestion('Best tourist places in Tamil Nadu')">Tamil Nadu</div>
+        <div class="suggestion" onclick="sendSuggestion('Budget travel tips for students')">Budget tips</div>
+        <div class="suggestion" onclick="sendSuggestion('Best time to visit Ooty')">Ooty</div>
+    </div>
+
+    <div class="input-box">
+        <input id="input" placeholder="Ask your travel question...">
+        <button onclick="send()">Send</button>
+    </div>
+</div>
+
+<script>
+async function send() {
+    const input = document.getElementById("input");
+    const text = input.value.trim();
+    if (!text) return;
+
+    addMsg(text, "user");
+    input.value = "";
+
+    const res = await fetch("/send_message", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: text})
+    });
+
+    const data = await res.json();
+    addMsg(data.response, "bot");
+}
+
+function sendSuggestion(text) {
+    document.getElementById("input").value = text;
+    send();
+}
+
+function addMsg(text, cls) {
+    const box = document.createElement("div");
+    box.className = "msg " + cls;
+    box.innerHTML = text.replace(/\n/g, "<br>");
+    document.getElementById("messages").appendChild(box);
+}
+</script>
+</body>
+</html>
